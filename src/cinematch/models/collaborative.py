@@ -150,7 +150,7 @@ class ItemItemCF:
         if user_id not in self.user_rated:
             return self.item_means.copy()
         rated_idxs, rated_vals = self.user_rated[user_id]
-        return self._score_from_arrays(rated_idxs, rated_vals, self.user_means[user_id])
+        return self._score_from_arrays(rated_idxs, rated_vals, self.user_means[user_id], shrinkage=5.0)
 
 
 class BiasedSVD:

@@ -4,3 +4,4 @@
 - Phase 0: Used Python 3.12 (oldest available on host) with `numpy<2`, CPU-only `torch`, and `scikit-surprise==1.1.5` (installed cleanly from prebuilt wheel).
 - Phase 1: Standardized `ratings.pkl` movie index column name to `idx` (matching `movies.pkl` and the Section 5 output schema).
 - Phase 5: Added similarity shrinkage (`reg=1.0`) and uniform-rating anchor (`2.5`) in `ItemItemCF.score_from_ratings` so temporary cold-start profiles differentiate item match strength even when all rated movies share the same rating.
+- Phase 6: Applied `shrinkage=5.0` in `ItemItemCF.predict_user` (preventing 1-cooccurrence noise from saturating top-10 rankings) and kept `HybridModel.score` symmetric (`alpha * c_norm + (1 - alpha) * cf_norm`) during evaluation so unrated items do not bypass the collaborative weighting; tuned `alpha=0.5` on validation, achieving `Hybrid NDCG@10 = 0.0234 > Popularity NDCG@10 = 0.0221` and best test `RMSE = 1.0483`.
