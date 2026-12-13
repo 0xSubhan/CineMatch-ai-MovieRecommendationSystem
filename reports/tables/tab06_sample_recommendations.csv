@@ -1,0 +1,13 @@
+Feature,Title,Genres,Score,Reason
+Search,Paper Moon (1973),"Comedy, Crime, Drama",0.544,"Matches your description (semantic similarity 0.54). • Genres: Comedy, Crime."
+Search,Beaches (1988),"Comedy, Drama",0.54,"Matches your description (semantic similarity 0.54). • Genres: Comedy, Drama."
+Search,Reality Bites (1994),Drama,0.507,Matches your description (semantic similarity 0.51). • Genres: Drama.
+Similar (The Dark Knight),The Dark Knight Rises (2012),"Action, Crime, Drama",0.744,"Directed by Christopher Nolan, like The Dark Knight. • Shares genres: Action, Thriller, Crime. • Similar themes: imax, superhero, gotham city."
+Similar (The Dark Knight),Batman Begins (2005),"Action, Crime, Drama",0.673,"Directed by Christopher Nolan, like The Dark Knight. • Shares genres: Action, Crime, Drama. • Similar themes: superhero, gotham city, super powers."
+Similar (The Dark Knight),The Prestige (2006),"Drama, Mystery, Thriller",0.521,"Directed by Christopher Nolan, like The Dark Knight. • Shares genres: Thriller, Drama. • Features Christian Bale, who also stars in The Dark Knight."
+Profile (Sci-Fi/Classics),Memento (2000),"Mystery, Thriller",0.699,"Directed by Christopher Nolan, like Inception. • Shares genres: Thriller, Mystery. • Features Carrie-Anne Moss, who also stars in The Matrix."
+Profile (Sci-Fi/Classics),The Prestige (2006),"Drama, Mystery, Thriller",0.662,"Directed by Christopher Nolan, like Inception. • Shares genres: Drama, Thriller, Mystery. • Similar themes: rivalry."
+Profile (Sci-Fi/Classics),The Dark Knight (2008),"Drama, Action, Crime",0.659,"Directed by Christopher Nolan, like Inception. • Shares genres: Action, Drama, Thriller. • Similar themes: imax, organized crime."
+Group (Least Misery),The Dark Knight (2008),"Drama, Action, Crime",0.099,"Closest to Zain's pick (0.31) and Sara's pick (0.17); weakest match 0.10. • Directed by Christopher Nolan, like Inception. • Shares genres: Crime, Drama, Action."
+Group (Least Misery),Back to the Future (1985),"Adventure, Comedy, Science Fiction",0.098,"Closest to Sara's pick (0.13) and Ali's pick (0.11); weakest match 0.10. • Shares genres: Comedy, Family, Adventure."
+Group (Least Misery),City Island (2009),"Drama, Comedy",0.095,"Closest to Ali's pick (0.12) and Sara's pick (0.12); weakest match 0.09. • Shares genres: Comedy, Drama."
