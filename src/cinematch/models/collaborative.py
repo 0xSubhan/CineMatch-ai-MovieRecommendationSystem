@@ -79,15 +79,23 @@ class ItemItemCF:
         return (self.norm_item_user @ row.T).toarray().ravel().astype(np.float32)
 
     def _score_from_arrays(
-        self, rated_idxs: np.ndarray, rated_vals: np.ndarray, baseline: float
+        self,
+        rated_idxs: np.ndarray,
+        rated_vals: np.ndarray,
+        baseline: float,
+        shrinkage: float = 0.0,
     ) -> np.ndarray:
         if len(rated_idxs) == 0:
             return np.full(self.n_items, baseline, dtype=np.float32)
 
         mean_r = float(np.mean(rated_vals))
         diffs = rated_vals - mean_r
-        if np.allclose(diffs, 0.0):
+        uniform = bool(np.allclose(diffs, 0.0))
+        if uniform:
             diffs = rated_vals - 2.5
+            anchor = 2.5
+        else:
+            anchor = mean_r
 
         sub = self.norm_item_user[rated_idxs]
         sims = np.maximum((self.norm_item_user @ sub.T).toarray(), 0.0)
@@ -97,7 +105,10 @@ class ItemItemCF:
 
         denom = sims.sum(axis=1)
         numer = sims @ diffs
-        preds = np.where(denom > 1e-9, mean_r + numer / np.maximum(denom, 1e-9), baseline)
+        if shrinkage > 0.0:
+            preds = anchor + numer / (denom + shrinkage)
+        else:
+            preds = np.where(denom > 1e-9, anchor + numer / np.maximum(denom, 1e-9), baseline)
         return np.clip(preds, 0.5, 5.0).astype(np.float32)
 
     def score_from_ratings(self, ratings_dict: dict[int, float]) -> np.ndarray:
@@ -106,7 +117,7 @@ class ItemItemCF:
             return np.full(self.n_items, self.global_mean, dtype=np.float32)
         idxs = np.array(list(ratings_dict.keys()), dtype=np.int32)
         vals = np.array(list(ratings_dict.values()), dtype=np.float32)
-        return self._score_from_arrays(idxs, vals, float(np.mean(vals)))
+        return self._score_from_arrays(idxs, vals, float(np.mean(vals)), shrinkage=1.0)
 
     def predict(self, user_id: int, idx: int) -> float:
         """Predict rating for ``(user_id, idx)`` with item->user->global fallback."""
