@@ -161,6 +161,18 @@ def _inject_styles() -> None:
             padding: 14px 18px;
             margin: 10px 0 14px 0;
         }
+        .cm-taste-card {
+            background: rgba(20, 26, 41, 0.92);
+            border: 1px solid rgba(255,255,255,0.09);
+            border-radius: 14px;
+            padding: 14px 16px;
+            margin-bottom: 14px;
+        }
+        .cm-taste-hdr { font-size: 0.96rem; font-weight: 700; color: #F8FAFC; margin-bottom: 10px; }
+        .cm-taste-row { margin-bottom: 8px; }
+        .cm-taste-lbl { display: flex; justify-content: space-between; font-size: 0.80rem; color: #E2E8F0; margin-bottom: 3px; }
+        .cm-taste-bg { height: 7px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; }
+        .cm-taste-fill { height: 100%; border-radius: 999px; }
         </style>
         """,
         unsafe_allow_html=True,
@@ -329,6 +341,37 @@ def _mode_similar(engine: CineMatch, options: list[tuple[int, str]], k: int, gem
             st.warning(str(exc))
 
 
+def _render_taste_bars(taste: dict[str, pd.DataFrame]) -> None:
+    """Render Top Genres, Directors, and Actors using lightweight HTML bars (no pyarrow dependency)."""
+    t_cols = st.columns(3, gap="medium")
+    specs = [
+        ("Top Genres", "genres", "linear-gradient(90deg, #E50914, #F5C518)"),
+        ("Top Directors", "directors", "linear-gradient(90deg, #10B981, #34D399)"),
+        ("Top Actors", "actors", "linear-gradient(90deg, #6366F1, #A78BFA)"),
+    ]
+    for col, (title, key, grad) in zip(t_cols, specs):
+        df = taste.get(key)
+        rows_html = ""
+        if df is not None and not df.empty:
+            max_sc = max(float(df["score"].max()), 1e-6)
+            for row in df.itertuples(index=False):
+                pct = int(round(100.0 * float(row.score) / max_sc))
+                safe_name = html.escape(str(row.name))
+                rows_html += (
+                    f'<div class="cm-taste-row">'
+                    f'<div class="cm-taste-lbl"><span>{safe_name}</span><span>{float(row.score):.1f}</span></div>'
+                    f'<div class="cm-taste-bg"><div class="cm-taste-fill" style="width:{pct}%;background:{grad};"></div></div>'
+                    f"</div>"
+                )
+        else:
+            rows_html = '<div style="color:#94A3B8;font-size:0.82rem;">Not enough data</div>'
+        with col:
+            st.markdown(
+                f'<div class="cm-taste-card"><div class="cm-taste-hdr">{title}</div>{rows_html}</div>',
+                unsafe_allow_html=True,
+            )
+
+
 def _mode_profile(engine: CineMatch, picker_options: list[tuple[int, str]], k: int, gems: bool, lam: float) -> None:
     st.subheader("✨ Create My Profile")
     st.caption("Rate 5 to 10 movies for instant personalised hybrid recommendations and your taste breakdown.")
@@ -371,15 +414,7 @@ def _mode_profile(engine: CineMatch, picker_options: list[tuple[int, str]], k: i
             res = engine.profile(current, k=k, gems=gems, lam=lam)
             if res.taste:
                 st.markdown("### Your Taste Profile")
-                t_cols = st.columns(3)
-                for col, (title, key) in zip(
-                    t_cols, [("Top Genres", "genres"), ("Top Directors", "directors"), ("Top Actors", "actors")]
-                ):
-                    df = res.taste.get(key)
-                    with col:
-                        st.markdown(f"**{title}**")
-                        if df is not None and not df.empty:
-                            st.bar_chart(df.set_index("name")["score"], color="#F5C518")
+                _render_taste_bars(res.taste)
             st.markdown("### Recommended for You")
             _render_results(res.recs)
         except Exception as exc:
