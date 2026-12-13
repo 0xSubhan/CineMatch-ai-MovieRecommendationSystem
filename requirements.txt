@@ -1,0 +1,15 @@
+pandas
+numpy<2
+scipy
+scikit-learn
+sentence-transformers
+torch
+streamlit
+matplotlib
+seaborn
+joblib
+tqdm
+pytest
+ipykernel
+nbformat
+nbconvert

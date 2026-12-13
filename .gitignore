@@ -1,0 +1,22 @@
+# Data (raw Kaggle CSVs are too large and require Kaggle login)
+data/raw/*
+!data/raw/.gitkeep
+
+# Python / Jupyter / Virtualenv
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

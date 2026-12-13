@@ -1,0 +1,14 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cinematch"
+version = "0.1.0"
+description = "CineMatch — An Explainable Hybrid Movie Recommendation System with Natural-Language Search and Group Mode"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[tool.setuptools.packages.find]
+where = ["src"]
