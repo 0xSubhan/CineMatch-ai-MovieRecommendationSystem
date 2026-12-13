@@ -1,0 +1,11 @@
+{
+  "alpha": 0.5,
+  "default_lambda": 0.3,
+  "sbert_model": "sentence-transformers/all-MiniLM-L6-v2",
+  "svd_factors": 50,
+  "svd_backend": "surprise",
+  "item_knn_k": 30,
+  "catalog_size": 9080,
+  "n_ratings": 99808,
+  "build_date": "2026-12-13T09:31:43.167317+00:00"
+}
