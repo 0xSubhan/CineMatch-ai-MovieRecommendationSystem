@@ -173,6 +173,113 @@ def _inject_styles() -> None:
         .cm-taste-lbl { display: flex; justify-content: space-between; font-size: 0.80rem; color: #E2E8F0; margin-bottom: 3px; }
         .cm-taste-bg { height: 7px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; }
         .cm-taste-fill { height: 100%; border-radius: 999px; }
+
+        /* Artsy Editorial Cinema Sidebar */
+        section[data-testid="stSidebar"] {
+            background: linear-gradient(180deg, #161022 0%, #0d101b 52%, #19101c 100%);
+            border-right: 1px solid rgba(245, 197, 24, 0.18);
+        }
+        section[data-testid="stSidebar"] [data-testid="stSidebarContent"] {
+            padding-top: 1.1rem;
+        }
+        .cm-sb-marquee {
+            position: relative;
+            background: linear-gradient(145deg, rgba(229,9,20,0.20), rgba(245,197,24,0.10));
+            border: 1px solid rgba(245, 197, 24, 0.28);
+            border-radius: 14px;
+            padding: 16px 14px;
+            margin-bottom: 16px;
+            overflow: hidden;
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42);
+        }
+        .cm-sb-sprockets {
+            height: 7px;
+            margin: -16px -14px 12px -14px;
+            background: repeating-linear-gradient(
+                90deg,
+                rgba(245,197,24,0.45) 0px,
+                rgba(245,197,24,0.45) 8px,
+                transparent 8px,
+                transparent 16px
+            );
+            opacity: 0.65;
+        }
+        .cm-sb-eyebrow {
+            font-size: 0.66rem;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: #F5C518;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+        .cm-sb-brand {
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 1.65rem;
+            font-weight: 700;
+            color: #FAF5FF;
+            letter-spacing: -0.01em;
+            line-height: 1.1;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .cm-sb-tagline {
+            font-style: italic;
+            font-family: Georgia, serif;
+            font-size: 0.78rem;
+            color: #CBD5E1;
+            margin-top: 6px;
+        }
+        .cm-sb-kicker {
+            font-size: 0.68rem;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: #F5C518;
+            font-weight: 700;
+            margin: 12px 0 6px 2px;
+            opacity: 0.9;
+        }
+        section[data-testid="stSidebar"] div[role="radiogroup"] {
+            gap: 8px;
+        }
+        section[data-testid="stSidebar"] div[role="radiogroup"] label {
+            background: rgba(255, 255, 255, 0.035);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            padding: 10px 12px !important;
+            transition: all 0.18s ease;
+            cursor: pointer;
+            width: 100%;
+        }
+        section[data-testid="stSidebar"] div[role="radiogroup"] label:hover {
+            background: rgba(245, 197, 24, 0.08);
+            border-color: rgba(245, 197, 24, 0.40);
+            transform: translateX(2px);
+        }
+        section[data-testid="stSidebar"] div[role="radiogroup"] label:has(input:checked) {
+            background: linear-gradient(120deg, rgba(229,9,20,0.28), rgba(245,197,24,0.16));
+            border-color: rgba(245, 197, 24, 0.68);
+            box-shadow: inset 3px 0 0 #F5C518, 0 6px 16px rgba(0, 0, 0, 0.32);
+        }
+        section[data-testid="stSidebar"] div[role="radiogroup"] label > div:first-child {
+            display: none;
+        }
+        section[data-testid="stSidebar"] div[role="radiogroup"] label p {
+            font-size: 0.90rem;
+            font-weight: 600;
+            color: #F1F5F9;
+        }
+        .cm-sb-ticket {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px dashed rgba(245, 197, 24, 0.30);
+            border-radius: 12px;
+            padding: 10px 12px;
+            margin-top: 10px;
+            font-size: 0.76rem;
+            color: #CBD5E1;
+            line-height: 1.4;
+        }
+        .cm-sb-ticket strong { color: #F5C518; }
         </style>
         """,
         unsafe_allow_html=True,
@@ -487,8 +594,28 @@ def main() -> None:
     picker_options = engine.popular_for_rating(n=1500)
 
     with st.sidebar:
-        st.markdown("## 🎬 CineMatch")
-        st.caption("Explainable Hybrid Movie Recommender")
+        st.markdown(
+            """
+            <div class="cm-sb-marquee">
+                <div class="cm-sb-sprockets"></div>
+                <div class="cm-sb-eyebrow">Curated Cinema Salon</div>
+                <div class="cm-sb-brand">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#F5C518" stroke-width="1.8">
+                        <circle cx="12" cy="12" r="9"/>
+                        <circle cx="12" cy="12" r="2.2" fill="#E50914" stroke="none"/>
+                        <circle cx="12" cy="6.8" r="1.3" fill="#F5C518" stroke="none"/>
+                        <circle cx="12" cy="17.2" r="1.3" fill="#F5C518" stroke="none"/>
+                        <circle cx="6.8" cy="12" r="1.3" fill="#F5C518" stroke="none"/>
+                        <circle cx="17.2" cy="12" r="1.3" fill="#F5C518" stroke="none"/>
+                    </svg>
+                    <span>CineMatch</span>
+                </div>
+                <div class="cm-sb-tagline">“Every film, explained like a critic.”</div>
+            </div>
+            <div class="cm-sb-kicker">Screening Rooms</div>
+            """,
+            unsafe_allow_html=True,
+        )
         mode = st.radio(
             "Navigation",
             [
@@ -497,16 +624,25 @@ def main() -> None:
                 "✨ Create My Profile",
                 "🍿 Group Mode",
             ],
+            label_visibility="collapsed",
         )
-        st.divider()
+        st.markdown('<div class="cm-sb-kicker">Curation Dial</div>', unsafe_allow_html=True)
         k = 5 if mode.endswith("Group Mode") else int(st.slider("Results to show", 3, 20, 10))
-        gems = st.toggle("💎 Hidden Gems", value=False, help="Boost critically acclaimed lesser-known movies.")
+        gems = st.toggle("💎 Hidden Gems", value=False, help="Surface acclaimed indie & lesser-known cinema.")
         lam = float(st.slider("Hidden Gems strength (λ)", 0.0, 1.0, config.DEFAULT_LAMBDA, 0.05)) if gems else config.DEFAULT_LAMBDA
-        st.divider()
-        with st.expander("About CineMatch"):
+        st.markdown(
+            f"""
+            <div class="cm-sb-ticket">
+                <strong>NOW SHOWING</strong><br/>
+                {len(engine.movies):,} films indexed across SBERT embeddings, TF-IDF metadata, and collaborative filtering (α={engine.alpha:.1f}).
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+        with st.expander("Director's Notes"):
             st.write(
-                "Combines Sentence-BERT semantic search, weighted TF-IDF metadata similarity, "
-                "Item-Item collaborative filtering, Group Least-Misery consensus, and Hidden Gems re-ranking."
+                "CineMatch pairs Sentence-BERT natural-language search, weighted TF-IDF metadata, "
+                "Item-Item collaborative filtering, Group Least-Misery fairness, and Hidden Gems re-ranking."
             )
 
     st.markdown(
