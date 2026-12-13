@@ -1,0 +1,10 @@
+Metric,Value
+Users,671
+Movies (catalog),"9,080"
+Ratings,"99,808"
+Sparsity (%),98.36%
+Avg ratings / user,148.75
+Avg ratings / movie,10.99
+Rating range,0.5 - 5.0
+Mean rating,3.543
+Date range,1995-01-09 to 2016-10-16
