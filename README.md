@@ -78,6 +78,4 @@ cinematch/
 ```
 
 ## Team TODO (Manual Steps Remaining)
-- [ ] Add team member names to this README and `app/streamlit_app.py` footer.
-- [ ] Push repository to GitHub and connect to **Streamlit Community Cloud** (or Hugging Face Spaces), then add the deployed URL here.
-- [ ] Export `CineMatch_Architecture.drawio` to PNG via diagrams.net and compile the final project report & presentation slides using `reports/figures/` and `reports/tables/`.
+
