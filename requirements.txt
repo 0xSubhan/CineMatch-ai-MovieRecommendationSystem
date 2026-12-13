@@ -1,16 +1,10 @@
+--extra-index-url https://download.pytorch.org/whl/cpu
 pandas
-numpy<2
-pyarrow<19
+numpy
 scipy
 scikit-learn
-sentence-transformers
 torch
+sentence-transformers
 streamlit
-matplotlib
-seaborn
 joblib
 tqdm
-pytest
-ipykernel
-nbformat
-nbconvert
