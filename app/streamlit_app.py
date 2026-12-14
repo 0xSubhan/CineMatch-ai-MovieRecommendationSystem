@@ -286,6 +286,17 @@ def _inject_styles() -> None:
             line-height: 1.4;
         }
         .cm-sb-ticket strong { color: #F5C518; }
+        .cm-like-badge {
+            display: inline-block;
+            background: rgba(16, 185, 129, 0.18);
+            border: 1px solid rgba(52, 211, 153, 0.42);
+            color: #6EE7B7;
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 999px;
+            margin-right: 6px;
+        }
         </style>
         """,
         unsafe_allow_html=True,
@@ -344,6 +355,11 @@ def _card_html(rank: int, rec: Rec, poster_url: str | None, show_friends: bool =
         )
         friends_html = f'<div class="cm-friend-row">{chips}</div>'
 
+    like_badge = ""
+    if "like_prob" in rec.extra:
+        like_pct = int(round(float(rec.extra["like_prob"]) * 100))
+        like_badge = f'<span class="cm-like-badge">🎯 Likely to like: {like_pct}%</span>'
+
     return (
         f'<div class="cm-card">'
         f"{_poster_html(rec.title, rec.year, poster_url)}"
@@ -357,7 +373,7 @@ def _card_html(rank: int, rec: Rec, poster_url: str | None, show_friends: bool =
         f'<span class="cm-score-txt">{pct}% match</span>'
         f"</div>"
         f"</div>"
-        f'<div><div class="cm-reason"><b>Why this?</b> {safe_reason}</div>{friends_html}</div>'
+        f'<div><div class="cm-reason">{like_badge}<b>Why this?</b> {safe_reason}</div>{friends_html}</div>'
         f"</div>"
         f"</div>"
     )
@@ -593,6 +609,60 @@ def _mode_group(engine: CineMatch, options: list[tuple[int, str]], gems: bool, l
             st.warning(str(exc))
 
 
+def _mode_will_i_like(engine: CineMatch, options: list[tuple[int, str]]) -> None:
+    st.subheader("🎯 Will I Like It?")
+    st.caption("Check the predicted chance you will like any movie based on your rated profile.")
+
+    current: dict[int, float] = st.session_state.get("profile_ratings", {})
+    if len(current) < 5:
+        st.info(
+            f"You currently have **{len(current)}** rated movie(s). "
+            "Please go to **✨ Create My Profile** and rate at least **5 movies** first."
+        )
+        return
+
+    label_map = dict(options)
+    selected = st.selectbox(
+        "Search or choose any movie to evaluate",
+        options=[idx for idx, _ in options],
+        format_func=lambda idx: label_map.get(idx, str(idx)),
+        key="will_like_pick",
+    )
+    if selected is not None:
+        info = engine.movie_info(int(selected))
+        raw_poster = engine.movies.iloc[int(selected)]["poster_path"]
+        tmdb_url = f"https://image.tmdb.org/t/p/w185{raw_poster}" if str(raw_poster).startswith("/") else None
+        resolved = get_resolved_posters(((info["title"], info["year"], tmdb_url),))[0]
+        genres_html = "".join(f'<span class="cm-genre">{html.escape(g)}</span>' for g in info["genres"][:4])
+        dir_txt = html.escape(info["director"] or "Unknown")
+        st.markdown(
+            f'<div class="cm-spotlight">'
+            f"{_poster_html(info['title'], info['year'], resolved)}"
+            f"<div><div class='cm-title'>{html.escape(info['label'])}</div>"
+            f"<div class='cm-genres'>{genres_html}</div>"
+            f"<div style='color:#CBD5E1;font-size:0.86rem;'><b>Director:</b> {dir_txt}</div>"
+            f"</div></div>",
+            unsafe_allow_html=True,
+        )
+
+    if st.button("Predict Chance I'll Like It", type="primary", disabled=selected is None):
+        try:
+            res = engine.predict_like(current, int(selected))
+            prob = float(res["prob"])
+            pct = int(round(prob * 100))
+            verdict = str(res["verdict"])
+            st.progress(min(max(prob, 0.0), 1.0), text=f"Predicted chance you will like it: {pct}%")
+            c1, c2 = st.columns(2)
+            c1.metric("Predicted Chance You Will Like It", f"{pct}%")
+            c2.metric("Verdict", verdict)
+            st.markdown("**Why this prediction?**")
+            for reason in res["reasons"]:
+                st.markdown(f"- {reason}")
+            st.info("Note: This is an estimate generated from your current ratings and historical viewer patterns.")
+        except Exception as exc:
+            st.warning(str(exc))
+
+
 def main() -> None:
     _inject_styles()
     engine = get_engine()
@@ -628,6 +698,7 @@ def main() -> None:
                 "🔎 Search by Description",
                 "🎞️ Similar to a Movie",
                 "✨ Create My Profile",
+                "🎯 Will I Like It?",
                 "🍿 Group Mode",
             ],
             label_visibility="collapsed",
@@ -674,6 +745,8 @@ def main() -> None:
         _mode_similar(engine, options=all_options, k=k, gems=gems, lam=lam)
     elif mode.startswith("✨"):
         _mode_profile(engine, picker_options=picker_options, k=k, gems=gems, lam=lam)
+    elif mode.startswith("🎯"):
+        _mode_will_i_like(engine, options=all_options)
     else:
         _mode_group(engine, options=all_options, gems=gems, lam=lam)
 

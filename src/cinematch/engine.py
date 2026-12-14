@@ -12,6 +12,7 @@ import numpy as np
 import pandas as pd
 
 from cinematch import config
+from cinematch.classifier import LikeClassifierBundle, predict_like as _clf_predict_like, verdict_from_prob
 from cinematch.explain import explain_recommendation
 from cinematch.features import load_tfidf_matrix
 from cinematch.gems import quality_gate_mask, rerank_hidden_gems
@@ -78,12 +79,14 @@ class CineMatch:
         item_cf: ItemItemCF,
         sbert: SemanticSearch,
         alpha: float = config.DEFAULT_ALPHA,
+        like_classifier: LikeClassifierBundle | None = None,
     ) -> None:
         self.movies = movies
         self.content = content
         self.item_cf = item_cf
         self.sbert = sbert
         self.alpha = float(alpha)
+        self.like_classifier = like_classifier
         self._quality_mask = quality_gate_mask(movies)
         self._labels = [_format_title_label(movies.iloc[i]) for i in range(len(movies))]
         self._titles_lower = [str(t).lower() for t in movies["title"]]
@@ -95,12 +98,21 @@ class CineMatch:
         content = ContentModel(load_tfidf_matrix(models_dir))
         item_cf = joblib.load(models_dir / "item_cf.pkl")
         sbert = SemanticSearch.load(models_dir / "sbert_embeddings.npy", config.SBERT_MODEL)
+        clf_path = models_dir / "like_classifier.pkl"
+        like_classifier = joblib.load(clf_path) if clf_path.is_file() else None
         meta_path = models_dir / "meta.json"
         alpha = config.DEFAULT_ALPHA
         if meta_path.is_file():
             meta = json.loads(meta_path.read_text())
             alpha = float(meta.get("alpha", config.DEFAULT_ALPHA))
-        return cls(movies=movies, content=content, item_cf=item_cf, sbert=sbert, alpha=alpha)
+        return cls(
+            movies=movies,
+            content=content,
+            item_cf=item_cf,
+            sbert=sbert,
+            alpha=alpha,
+            like_classifier=like_classifier,
+        )
 
     def _make_rec(self, idx: int, score: float, reason: str, extra: dict[str, Any] | None = None) -> Rec:
         row = self.movies.iloc[idx]
@@ -227,8 +239,38 @@ class CineMatch:
             reason = explain_recommendation(
                 rec_idx, self.movies, seed_idxs=liked, seed_sims=seed_sim_map, mode="profile"
             )
-            recs.append(self._make_rec(rec_idx, score, reason, extra={"warnings": warnings}))
+            extra: dict[str, Any] = {"warnings": warnings}
+            if self.like_classifier is not None:
+                prob, _ = _clf_predict_like(
+                    self.like_classifier, ratings, rec_idx, self.movies, self.content.matrix, self.item_cf
+                )
+                extra["like_prob"] = prob
+            recs.append(self._make_rec(rec_idx, score, reason, extra=extra))
         return ProfileResult(recs=recs, taste=taste)
+
+    def predict_like(self, ratings: dict[int, float], idx: int) -> dict[str, Any]:
+        """Feature E: Predict like probability, verdict, and plain-English reasons."""
+        if self.like_classifier is None:
+            raise ValueError("Like classifier model is not loaded. Run scripts/05_train_classifier.py first.")
+        if not ratings:
+            raise ValueError("Please rate at least 5 movies in Create My Profile before checking predictions.")
+        n_items = len(self.movies)
+        idx_i = int(idx)
+        if not 0 <= idx_i < n_items:
+            raise ValueError(f"Please select a valid movie (invalid index {idx_i}).")
+        clean: dict[int, float] = {}
+        for m_idx, r_val in ratings.items():
+            mi, rf = int(m_idx), float(r_val)
+            if not 0 <= mi < n_items:
+                raise ValueError(f"Invalid movie index {mi} in ratings.")
+            if not 0.5 <= rf <= 5.0:
+                raise ValueError(f"Ratings must be between 0.5 and 5.0, got {rf}.")
+            clean[mi] = rf
+
+        prob, reasons = _clf_predict_like(
+            self.like_classifier, clean, idx_i, self.movies, self.content.matrix, self.item_cf
+        )
+        return {"prob": prob, "verdict": verdict_from_prob(prob), "reasons": reasons}
 
     def group(
         self,
