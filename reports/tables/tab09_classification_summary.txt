@@ -1,0 +1,5 @@
+1. On the chronological test split (48.9% liked ratings >= 4.0), the best deployable SESSION model is calibrated RandomForest (balanced), achieving F1 = 0.703, ROC-AUC = 0.724, Accuracy = 0.633, and Brier = 0.2124 at threshold 0.34.
+2. Adding SVD predictions in the FULL variant (RandomForest) shifts test ROC-AUC from 0.724 (SESSION) to 0.720 and F1 from 0.703 to 0.701, showing the impact of latent collaborative factors when user history is available.
+3. Comparing unweighted vs. class_weight='balanced' at threshold 0.50 in SESSION mode changes Recall from 0.694 to 0.646 and Precision from 0.635 to 0.653 (F1: 0.663 vs. 0.649).
+4. Ablation confirms that adding user history and Item-Item CF / TF-IDF similarity improves over movie-only popularity features, while isotonic calibration keeps predicted probabilities aligned with true like rates.
+5. The main limitation is cold-start sparsity on the chronological test split, where 83.1% of test ratings come from users absent in the fitting window (user_known = 0), forcing fallback to movie averages and global user priors.
