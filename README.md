@@ -79,3 +79,33 @@ cinematch/
 
 ## Team TODO (Manual Steps Remaining)
 
+- [ ] Add team member names to this README and `app/streamlit_app.py` footer.
+- [ ] Push repository to GitHub and connect to **Streamlit Community Cloud** (or Hugging Face Spaces), then add the deployed URL here.
+- [ ] Export `CineMatch_Architecture.drawio` to PNG via diagrams.net and compile the final project report & presentation slides using `reports/figures/` and `reports/tables/`.
+
+## Supervised Like Classifier (`Will I Like It?`)
+
+Added a binary classifier (`liked = 1` if `rating >= 4.0`, else `0`) with leak-free leave-one-out & 5-fold out-of-fold features, supporting both **FULL** (with SVD) and **SESSION** (cold-start session features, saved in `models/like_classifier.pkl`).
+
+### Run Classifier Scripts
+```bash
+python scripts/05_train_classifier.py
+python scripts/06_evaluate_classifier.py
+```
+
+### Test Split Results (`tab07_classification_results.csv`)
+
+| Variant | Model | Threshold | Accuracy | F1 | ROC-AUC | PR-AUC | Brier |
+|---|---|---|---:|---:|---:|---:|---:|
+| SESSION | Majority | 0.50 | 0.4890 | 0.6568 | 0.5000 | 0.4890 | 0.5110 |
+| SESSION | Rule (`movie >= 3.5`) | 0.667 | 0.6065 | 0.6694 | 0.6756 | 0.6457 | 0.2755 |
+| SESSION | LogReg | 0.50 | 0.6436 | 0.5650 | 0.7164 | 0.6946 | 0.2278 |
+| SESSION | RandomForest (balanced) | 0.50 | **0.6588** | 0.6492 | 0.7212 | 0.6931 | 0.2131 |
+| SESSION | HistGBM | 0.50 | 0.6453 | 0.6112 | 0.6900 | 0.6704 | 0.2314 |
+| SESSION | Calibrated RandomForest (balanced) | 0.34 (val F1) | 0.6327 | **0.7030** | **0.7235** | 0.6927 | **0.2124** |
+| FULL | Calibrated RandomForest | 0.34 (val F1) | 0.6386 | 0.7008 | 0.7197 | 0.6874 | 0.2138 |
+
+*(For returning test users with prior history, SESSION Logistic Regression and RandomForest reach **ROC-AUC = 0.846–0.856** and **Accuracy = 0.778**.)*
+
+### New App Mode Screenshot Placeholder
+- *[Add screenshot of `🎯 Will I Like It?` mode and the `Likely to like: NN%` badge in `✨ Create My Profile` here]*
